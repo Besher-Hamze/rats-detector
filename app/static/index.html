@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>كاشف القوارض</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css?v=6">
+</head>
+<body>
+  <div id="boot" class="boot">
+    <div class="boot-card">
+      <span class="mark" aria-hidden="true"></span>
+      <p id="boot-text">جاري تحميل المودل</p>
+    </div>
+  </div>
+  <div class="page" id="app" hidden>
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div>
+          <h1>كاشف القوارض</h1>
+          <p>بث مباشر من كاميرتي Tapo C200، وكشف الفئران بنموذج YOLO جاهز على هالجهاز.</p>
+        </div>
+      </div>
+      <div class="tools">
+        <div class="pill" id="model-pill" data-state="loading">
+          <span class="dot"></span>
+          <span id="model-text">جاري تحميل المودل</span>
+        </div>
+        <label class="slider">
+          <span>حساسية الكشف <strong id="confidence-value">24%</strong></span>
+          <input id="confidence" type="range" min="10" max="70" value="24">
+        </label>
+        <label class="switch">
+          <input id="sound" type="checkbox" checked>
+          <span>صوت التنبيه</span>
+        </label>
+      </div>
+    </header>
+
+    <p class="hint" id="banner">حط عنوان الـ IP لكل كاميرا. الحساب والجودة البسيطة جاهزين.</p>
+
+    <main class="grid">
+      <section class="card" id="card-cam1" data-camera="cam1">
+        <div class="card-head">
+          <div>
+            <span class="index">1</span>
+            <h2>الكاميرا الأولى</h2>
+          </div>
+          <span class="state" id="state-cam1" data-status="idle">بانتظار التشغيل</span>
+        </div>
+        <div class="stage" id="stage-cam1">
+          <img id="feed-cam1" class="feed" alt="بث الكاميرا الأولى" hidden>
+        </div>
+        <p class="waiting" id="empty-cam1">اكتب الـ IP واضغط ابدأ</p>
+        <p class="flag" id="flag-cam1" hidden>انرصد قارض</p>
+        <p class="meta" id="meta-cam1">ما في إطار بعد</p>
+        <p class="note" id="note-cam1"></p>
+        <form class="connect" data-camera="cam1" autocomplete="off" onsubmit="return false">
+          <label>
+            عنوان IP
+            <input name="ip" inputmode="decimal" placeholder="192.168.137.125" required>
+          </label>
+          <div class="actions">
+            <button type="submit" class="primary" id="start-cam1">ابدأ</button>
+            <button type="button" class="quiet" id="stop-cam1" disabled>إيقاف</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" id="card-cam2" data-camera="cam2">
+        <div class="card-head">
+          <div>
+            <span class="index">2</span>
+            <h2>الكاميرا الثانية</h2>
+          </div>
+          <span class="state" id="state-cam2" data-status="idle">بانتظار التشغيل</span>
+        </div>
+        <div class="stage" id="stage-cam2">
+          <img id="feed-cam2" class="feed" alt="بث الكاميرا الثانية" hidden>
+        </div>
+        <p class="waiting" id="empty-cam2">اكتب الـ IP واضغط ابدأ</p>
+        <p class="flag" id="flag-cam2" hidden>انرصد قارض</p>
+        <p class="meta" id="meta-cam2">ما في إطار بعد</p>
+        <p class="note" id="note-cam2"></p>
+        <form class="connect" data-camera="cam2" autocomplete="off" onsubmit="return false">
+          <label>
+            عنوان IP
+            <input name="ip" inputmode="decimal" placeholder="192.168.137.126" required>
+          </label>
+          <div class="actions">
+            <button type="submit" class="primary" id="start-cam2">ابدأ</button>
+            <button type="button" class="quiet" id="stop-cam2" disabled>إيقاف</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <section class="log-panel">
+      <div class="log-head">
+        <h2>سجل الرصد</h2>
+        <p>اللقطة بتنحفظ لما ينرصد قارض لثواني متتالية. اضغط عليها لتشوف الصورة كاملة.</p>
+      </div>
+      <p class="log-empty" id="log-empty">لسّا ما في أي رصد.</p>
+      <ol class="log" id="log"></ol>
+    </section>
+  </div>
+  <div class="viewer" id="viewer" hidden>
+    <button type="button" class="viewer-close" id="viewer-close">إغلاق</button>
+    <img id="viewer-image" alt="">
+  </div>
+  <script src="/static/app.js?v=6"></script>
+</body>
+</html>
