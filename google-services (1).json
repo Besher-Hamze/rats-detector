@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "124427268638",
+    "project_id": "rat-detector",
+    "storage_bucket": "rat-detector.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:124427268638:android:90957a6e59c9bc9fd3f40f",
+        "android_client_info": {
+          "package_name": "com.rats.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFe_lcqsXWUbccYtpimVCUuX2ZIPsLl6A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

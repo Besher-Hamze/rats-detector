@@ -6,3 +6,6 @@ data/
 runs/
 *.pt
 .ultralytics/
+
+# Firebase server key (secret)
+firebase-service-account.json

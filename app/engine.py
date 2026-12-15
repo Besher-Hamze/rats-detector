@@ -9,6 +9,8 @@ import cv2
 from app.cameras import CAMERA_NAMES, registry
 from app.detector import MODEL_NAME, detector
 from app.hub import hub
+from app.push import push
+from app.repeller import repellers
 
 log = logging.getLogger("rats.engine")
 
@@ -24,10 +26,12 @@ def start():
     threading.Thread(target=detector.load, name="model-loader", daemon=True).start()
     threading.Thread(target=_infer_loop, name="inference", daemon=True).start()
     threading.Thread(target=_compose_loop, name="composer", daemon=True).start()
+    repellers.start()
 
 
 def shutdown():
     _stop.set()
+    repellers.shutdown()
     for camera_id in list(registry.cameras):
         registry.stop(camera_id)
 
@@ -114,8 +118,10 @@ def _alert(camera, frame, detections):
         "confidence": round(best["confidence"], 2),
         "time": datetime.now().isoformat(timespec="seconds"),
         "snapshot": f"/snapshots/{filename}",
+        "repelled": repellers.trigger_for_alert(camera.camera_id),
     }
     hub.publish(event)
+    push.send_alert(event)
     log.info("Rodent alert on %s at %.0f%%", camera.camera_id, best["confidence"] * 100)
 
 

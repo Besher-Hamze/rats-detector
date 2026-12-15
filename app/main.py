@@ -12,7 +12,7 @@ os.environ.setdefault(
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logging.getLogger("ultralytics").setLevel(logging.ERROR)
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -21,6 +21,8 @@ from app.cameras import registry
 from app.detector import detector
 from app.engine import SNAPSHOTS, model_status, shutdown, start
 from app.hub import hub
+from app.push import push
+from app.repeller import DEFAULT_SECONDS, MAX_SECONDS, RepellerError, repellers
 
 STATIC = Path(__file__).resolve().parent / "static"
 SNAPSHOTS.mkdir(parents=True, exist_ok=True)
@@ -37,7 +39,12 @@ class CameraStart(BaseModel):
 
 
 class SettingsUpdate(BaseModel):
-    confidence: float = Field(ge=0.05, le=0.9)
+    confidence: float | None = Field(default=None, ge=0.05, le=0.9)
+    autoRepel: bool | None = None
+
+
+class RepelStart(BaseModel):
+    seconds: int = Field(default=DEFAULT_SECONDS, ge=1, le=MAX_SECONDS)
 
 
 @asynccontextmanager
@@ -63,13 +70,56 @@ def index():
 
 @app.get("/api/status")
 def status():
-    return {"model": model_status(), "cameras": registry.status()}
+    return {
+        "model": model_status(),
+        "cameras": registry.status(),
+        "repellers": repellers.status(),
+        "autoRepel": repellers.auto,
+        "push": push.status(),
+    }
+
+
+# طلب واحد مفتوح بدل استعلام متكرر: باقة ngrok بتحسب كل طلب.
+@app.get("/api/status/stream")
+async def status_stream(request: Request):
+    async def generate():
+        while not await request.is_disconnected():
+            yield f"data: {_dump(status())}\n\n"
+            await asyncio.sleep(2)
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "Connection": "keep-alive"},
+    )
 
 
 @app.post("/api/settings")
 def update_settings(body: SettingsUpdate):
-    detector.set_confidence(body.confidence)
-    return {"confidence": detector.confidence}
+    if body.confidence is not None:
+        detector.set_confidence(body.confidence)
+    if body.autoRepel is not None:
+        repellers.auto = body.autoRepel
+    return {"confidence": detector.confidence, "autoRepel": repellers.auto}
+
+
+@app.post("/api/repellers/{camera_id}/start")
+def start_repeller(camera_id: str, body: RepelStart | None = None):
+    _known_repeller(camera_id)
+    seconds = body.seconds if body else DEFAULT_SECONDS
+    try:
+        return repellers.repel(camera_id, seconds)
+    except RepellerError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+
+
+@app.post("/api/repellers/{camera_id}/stop")
+def stop_repeller(camera_id: str):
+    _known_repeller(camera_id)
+    try:
+        return repellers.stop(camera_id)
+    except RepellerError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
 
 
 @app.post("/api/cameras/{camera_id}/start")
@@ -95,20 +145,22 @@ def stop_camera(camera_id: str):
 
 
 @app.get("/api/cameras/{camera_id}/stream")
-async def stream_camera(camera_id: str, request: Request):
+async def stream_camera(camera_id: str, request: Request, fps: float = Query(default=14, ge=1, le=14)):
     _known_camera(camera_id)
     camera = registry.get(camera_id)
 
     async def frames():
+        last = None
         while True:
             if await request.is_disconnected():
                 break
             if not camera.running:
                 break
             payload = registry.get_jpeg(camera)
-            if payload:
+            if payload and payload is not last:
+                last = payload
                 yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + payload + b"\r\n"
-            await asyncio.sleep(0.07)
+            await asyncio.sleep(1 / fps)
 
     return StreamingResponse(
         frames(),
@@ -152,6 +204,11 @@ async def events(request: Request):
 def _known_camera(camera_id):
     if camera_id not in registry.cameras:
         raise HTTPException(status_code=404, detail="الكاميرا غير معروفة")
+
+
+def _known_repeller(camera_id):
+    if camera_id not in repellers.status():
+        raise HTTPException(status_code=404, detail="لا توجد وحدة طرد لهذه الكاميرا")
 
 
 def _valid_ip(ip):

@@ -6,3 +6,4 @@ pillow>=10.4
 arabic-reshaper>=3.0.0
 python-bidi>=0.4.2
 ultralytics>=8.3.0
+firebase-admin
