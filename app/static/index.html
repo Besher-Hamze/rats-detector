@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>كاشف القوارض</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/styles.css?v=6">
+  <link rel="stylesheet" href="/static/styles.css?v=7">
 </head>
 <body>
   <div id="boot" class="boot">
@@ -67,6 +67,14 @@
             <button type="button" class="quiet" id="stop-cam1" disabled>إيقاف</button>
           </div>
         </form>
+        <form class="esp" data-camera="cam1" autocomplete="off">
+          <label>
+            <span>عنوان IP لوحدة ESP32 <b id="esp-state-cam1"></b></span>
+            <input name="ip" inputmode="decimal" placeholder="192.168.137.130" required>
+          </label>
+          <button type="submit" class="quiet">حفظ</button>
+        </form>
+        <p class="esp-note" id="esp-note-cam1" role="status"></p>
       </section>
 
       <section class="card" id="card-cam2" data-camera="cam2">
@@ -94,6 +102,14 @@
             <button type="button" class="quiet" id="stop-cam2" disabled>إيقاف</button>
           </div>
         </form>
+        <form class="esp" data-camera="cam2" autocomplete="off">
+          <label>
+            <span>عنوان IP لوحدة ESP32 <b id="esp-state-cam2"></b></span>
+            <input name="ip" inputmode="decimal" placeholder="192.168.137.131" required>
+          </label>
+          <button type="submit" class="quiet">حفظ</button>
+        </form>
+        <p class="esp-note" id="esp-note-cam2" role="status"></p>
       </section>
     </main>
 
@@ -110,6 +126,6 @@
     <button type="button" class="viewer-close" id="viewer-close">إغلاق</button>
     <img id="viewer-image" alt="">
   </div>
-  <script src="/static/app.js?v=6"></script>
+  <script src="/static/app.js?v=7"></script>
 </body>
 </html>

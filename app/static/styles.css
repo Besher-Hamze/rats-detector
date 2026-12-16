@@ -293,6 +293,28 @@ h2 { font-size: 18px; }
   margin-top: 12px;
 }
 
+.esp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.esp input { direction: ltr; text-align: right; }
+
+.esp b { margin-inline-start: 6px; font-weight: 600; }
+
+.esp b[data-online="true"] { color: var(--lime); }
+
+.esp-note { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+
+.esp-note:empty { display: none; }
+
+.esp-note[data-kind="bad"] { color: #ffb1a3; }
+
 label {
   display: grid;
   gap: 6px;

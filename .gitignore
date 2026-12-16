@@ -9,3 +9,7 @@ runs/
 
 # Firebase server key (secret)
 firebase-service-account.json
+rat-detector-firebase*.json
+*adminsdk*.json
+*service-account*.json
+mobile/android/build/

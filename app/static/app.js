@@ -52,6 +52,15 @@ function bind() {
       startCamera(form.dataset.camera, form);
     });
   });
+  document.querySelectorAll("form.esp").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      saveEspIp(form.dataset.camera, form);
+    });
+    form.elements.ip.addEventListener("input", () => {
+      form.dataset.edited = "true";
+    });
+  });
   CAMERAS.forEach((id) => {
     document.querySelector(`#stop-${id}`).addEventListener("click", () => stopCamera(id));
   });
@@ -127,6 +136,39 @@ async function stopCamera(id) {
   await fetch(`/api/cameras/${id}/stop`, { method: "POST" }).catch(() => {});
 }
 
+async function saveEspIp(id, form) {
+  const button = form.querySelector("button");
+  const note = document.querySelector(`#esp-note-${id}`);
+  button.disabled = true;
+  try {
+    const response = await fetch(`/api/repellers/${id}/ip`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ip: form.elements.ip.value.trim() }),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.detail || "ما قدرنا نحفظ العنوان");
+    delete form.dataset.edited;
+    renderEsp(id, payload);
+    note.dataset.kind = "";
+    note.textContent = "انحفظ العنوان";
+  } catch (error) {
+    note.dataset.kind = "bad";
+    note.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderEsp(id, device) {
+  if (!device) return;
+  const form = document.querySelector(`form.esp[data-camera="${id}"]`);
+  if (!form.dataset.edited) form.elements.ip.value = device.ip;
+  const state = document.querySelector(`#esp-state-${id}`);
+  state.dataset.online = device.online;
+  state.textContent = device.online ? "متصل" : "غير متصل";
+}
+
 function hideFeed(id) {
   const feed = document.querySelector(`#feed-${id}`);
   feed.removeAttribute("src");
@@ -145,7 +187,10 @@ async function refresh() {
     banner.dataset.kind = "";
     banner.textContent = defaultHint;
   }
-  CAMERAS.forEach((id) => renderCamera(id, payload.cameras[id], payload.model));
+  CAMERAS.forEach((id) => {
+    renderCamera(id, payload.cameras[id], payload.model);
+    renderEsp(id, payload.repellers?.[id]);
+  });
 }
 
 function renderModel(model) {

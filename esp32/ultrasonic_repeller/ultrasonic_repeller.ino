@@ -182,9 +182,9 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);
   WiFi.setAutoReconnect(true);
-  if (USE_STATIC_IP && !WiFi.config(LOCAL_IP, GATEWAY, SUBNET)) {
-    Serial.println("تعذّر ضبط العنوان الثابت، سيُستخدم عنوان تلقائي");
-  }
+  // if (USE_STATIC_IP && !WiFi.config(LOCAL_IP, GATEWAY, SUBNET)) {
+  //   Serial.println("تعذّر ضبط العنوان الثابت، سيُستخدم عنوان تلقائي");
+  // }
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   Serial.printf("جارٍ الاتصال بشبكة %s...\n", WIFI_SSID);
 

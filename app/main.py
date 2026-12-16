@@ -1,4 +1,5 @@
 import asyncio
+import ipaddress
 import logging
 import os
 import re
@@ -41,6 +42,10 @@ class CameraStart(BaseModel):
 class SettingsUpdate(BaseModel):
     confidence: float | None = Field(default=None, ge=0.05, le=0.9)
     autoRepel: bool | None = None
+
+
+class RepellerAddress(BaseModel):
+    ip: str
 
 
 class RepelStart(BaseModel):
@@ -111,6 +116,16 @@ def start_repeller(camera_id: str, body: RepelStart | None = None):
         return repellers.repel(camera_id, seconds)
     except RepellerError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
+
+
+@app.post("/api/repellers/{camera_id}/ip")
+def set_repeller_ip(camera_id: str, body: RepellerAddress):
+    _known_repeller(camera_id)
+    ip = body.ip.strip()
+    if not _valid_ip(ip) or not _local_ip(ip):
+        raise HTTPException(status_code=400, detail="اكتب عنوان IP محلي صحيح، مثل 192.168.1.30")
+    repellers.set_ip(camera_id, ip)
+    return repellers.status()[camera_id]
 
 
 @app.post("/api/repellers/{camera_id}/stop")
@@ -215,6 +230,14 @@ def _valid_ip(ip):
     if not IPV4.match(ip):
         return False
     return all(0 <= int(part) <= 255 for part in ip.split("."))
+
+
+def _local_ip(ip):
+    try:
+        address = ipaddress.IPv4Address(ip)
+    except ValueError:
+        return False
+    return address.is_private and not address.is_loopback and not address.is_unspecified
 
 
 def _dump(event):
