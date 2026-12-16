@@ -28,6 +28,8 @@ if not exist ".venv\Scripts\python.exe" (
   ".venv\Scripts\python.exe" -m pip install --upgrade pip
   ".venv\Scripts\python.exe" -m pip install -r requirements.txt
 )
+".venv\Scripts\python.exe" -m pip install -q --disable-pip-version-check -r requirements.txt
+".venv\Scripts\python.exe" -X utf8 -m app.push
 echo.
 echo Open http://127.0.0.1:8000
 echo.

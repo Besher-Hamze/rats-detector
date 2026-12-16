@@ -81,3 +81,22 @@ class Push:
 
 
 push = Push()
+
+
+if __name__ == "__main__":
+    # Startup self-check printed by run.bat: verifies the key with a dry-run send.
+    if not CREDENTIALS.exists():
+        print("[الإشعارات] ✗ ملف firebase-service-account.json غير موجود في:", ROOT)
+    else:
+        try:
+            import firebase_admin
+            from firebase_admin import credentials, messaging
+
+            firebase_admin.initialize_app(credentials.Certificate(str(CREDENTIALS)))
+            messaging.send(messaging.Message(topic=TOPIC, data={"check": "1"}), dry_run=True)
+            print("[الإشعارات] ✓ جاهزة")
+        except ImportError:
+            print("[الإشعارات] ✗ مكتبة firebase-admin غير مثبتة")
+        except Exception as exc:
+            print("[الإشعارات] ✗ فشل الاتصال بـ Firebase:", exc)
+            print("  تأكد من الإنترنت ومن صحة ساعة وتاريخ الجهاز.")
